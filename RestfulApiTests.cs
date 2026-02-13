@@ -151,11 +151,34 @@ public class RestfulApiTests : IDisposable
     }
 
     [Fact]
-    public async Task Test6_GetNonExistentObject_ReturnsNotFound()
+    public async Task Test6_PatchObject_ReturnsUpdatedObject()
     {
-        var response = await _client.GetAsync($"{BaseUrl}/999999999");
+        var newObject = new
+        {
+            name = "Patch Test Device",
+            data = new { color = "Purple", capacity = "256GB" }
+        };
+
+        var json = JsonConvert.SerializeObject(newObject);
+        var content = new StringContent(json, Encoding.UTF8, "application/json");
+        var createResponse = await _client.PostAsync(BaseUrl, content);
+        var createdContent = await createResponse.Content.ReadAsStringAsync();
+        var created = JsonConvert.DeserializeObject<ApiObject>(createdContent);
+
+        var patchObject = new { name = "Patched Device" };
+        var patchJson = JsonConvert.SerializeObject(patchObject);
+        var patchContent = new StringContent(patchJson, Encoding.UTF8, "application/json");
         
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        var response = await _client.PatchAsync($"{BaseUrl}/{created!.Id}", patchContent);
+        
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var patched = JsonConvert.DeserializeObject<ApiObject>(responseContent);
+        
+        Assert.NotNull(patched);
+        Assert.Equal(created.Id, patched.Id);
+        Assert.Equal("Patched Device", patched.Name);
     }
 
     [Fact]

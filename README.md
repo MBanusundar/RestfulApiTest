@@ -44,14 +44,8 @@ dotnet test
 dotnet test --logger "console;verbosity=detailed"
 ```
 
-### Option 2: Visual Studio
 
-1. Open `RestfulApiTests.sln` in Visual Studio
-2. Build the solution (Ctrl+Shift+B)
-3. Open Test Explorer (Test > Test Explorer)
-4. Click "Run All" to execute all tests
-
-### Option 3: Visual Studio Code
+### Option 2: Visual Studio Code
 
 1. Open the project folder in VS Code
 2. Install the C# extension
